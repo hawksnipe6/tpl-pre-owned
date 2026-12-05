@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
+import { GRADE_NOTES } from '../data/grades'
 import { ALL_BRANDS, ANY_PRICE, DEFAULT_FILTERS, PRICE_BANDS, SORTS, type Filters, type SortId } from '../lib/constants'
 import { links } from '../lib/config'
 import type { Catalog } from '../lib/usePens'
@@ -80,6 +81,15 @@ export function Pens({ catalog, retry, filters, setFilters }: Props) {
           </div>
         )}
 
+        {catalog.status === 'ready' && pens.length > 0 && (
+          <details className="grade-key">
+            <summary>How pens are graded</summary>
+            <dl>
+              {GRADE_NOTES.map(g => <div key={g.grade}><dt>{g.grade}</dt><dd>{g.note}</dd></div>)}
+            </dl>
+          </details>
+        )}
+
         {catalog.status === 'loading' && (
           <div className="product-grid" aria-busy="true" aria-label="Loading pens">
             {Array.from({ length: 8 }, (_, i) => (
@@ -109,6 +119,13 @@ export function Pens({ catalog, retry, filters, setFilters }: Props) {
           <div className="empty">
             {pens.length === 0 ? 'No pens are listed right now. Please check back soon.' : <>No pens match those filters. <button type="button" className="text-link" onClick={clear}>Clear filters</button></>}
           </div>
+        )}
+
+        {catalog.status === 'ready' && pens.length > 0 && (
+          <p className="assurance">
+            Sellers guarantee each pen is authentic, and a pen that is materially not as described can be returned for a full refund.{' '}
+            <a href={links.sellerTerms} target="_blank" rel="noreferrer">Read the terms</a>
+          </p>
         )}
 
         <div className="collection-foot">

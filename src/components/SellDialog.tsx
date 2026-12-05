@@ -67,8 +67,9 @@ export function SellDialog({ open, onClose }: { open: boolean; onClose: () => vo
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    // Photos are checked on their own step, so nobody reaches "Your details" without one.
+    if (step === 2 && photos.length === 0) { setPhotoError('Please add at least one photo of the pen.'); return }
     if (step < 3) { setStep(step + 1); return }
-    if (photos.length === 0) { setPhotoError('Please add at least one photo of the pen.'); return }
     setSending(true)
     setError('')
     try {
@@ -126,25 +127,12 @@ export function SellDialog({ open, onClose }: { open: boolean; onClose: () => vo
         {view === 'form' && (
           <>
             <h2 id="sheet-title">Sell your fountain pen</h2>
-            <p className="step-label">Step {step} of 3 · {['Your details', 'The pen', 'Photos'][step - 1]}</p>
+            <p className="step-label">Step {step} of 3 · {['The pen', 'Photos', 'Your details'][step - 1]}</p>
 
             <form onSubmit={onSubmit}>
               {step === 1 && (
                 <>
-                  <p className="sheet-lead">First, how can we reach you about your submission?</p>
-                  <label className="fld"><span>Full name</span><input required autoComplete="name" placeholder="Your name" {...field('name')} /></label>
-                  <div className="fld-row">
-                    <label className="fld"><span>Phone / WhatsApp</span><input required type="tel" autoComplete="tel" placeholder="+91" {...field('phone')} /></label>
-                    <label className="fld"><span>Email</span><input required type="email" autoComplete="email" placeholder="you@example.com" {...field('email')} /></label>
-                  </div>
-                  <label className="fld"><span>City</span><input required autoComplete="address-level2" placeholder="Where are you based?" {...field('city')} /></label>
-                  <label className="fld"><span>Address</span><textarea required rows={2} autoComplete="street-address" placeholder="Your address" {...field('address')} /></label>
-                </>
-              )}
-
-              {step === 2 && (
-                <>
-                  <p className="sheet-lead">A little detail helps us review your fountain pen properly.</p>
+                  <p className="sheet-lead">Start with the pen. A little detail helps us review it properly.</p>
                   <div className="fld-row">
                     <label className="fld"><span>Maker</span><input required list="maker-list" placeholder="e.g. Pilot" {...field('brand')} /></label>
                     <label className="fld"><span>Model</span><input required placeholder="e.g. Custom 823" {...field('model')} /></label>
@@ -167,7 +155,7 @@ export function SellDialog({ open, onClose }: { open: boolean; onClose: () => vo
                 </>
               )}
 
-              {step === 3 && (
+              {step === 2 && (
                 <>
                   <p className="sheet-lead">Add up to five original photos of the actual pen, in good, even light.</p>
                   <label className="upload">
@@ -187,11 +175,23 @@ export function SellDialog({ open, onClose }: { open: boolean; onClose: () => vo
                     </ul>
                   )}
                   {photoError && <p className="form-error" role="alert">{photoError}</p>}
+                </>
+              )}
+
+              {step === 3 && (
+                <>
+                  <p className="sheet-lead">Last step: how can we reach you about your pen?</p>
+                  <label className="fld"><span>Full name</span><input required autoComplete="name" placeholder="Your name" {...field('name')} /></label>
+                  <div className="fld-row">
+                    <label className="fld"><span>Phone / WhatsApp</span><input required type="tel" autoComplete="tel" placeholder="+91" {...field('phone')} /></label>
+                    <label className="fld"><span>Email</span><input required type="email" autoComplete="email" placeholder="you@example.com" {...field('email')} /></label>
+                  </div>
+                  <label className="fld"><span>City</span><input required autoComplete="address-level2" placeholder="Where are you based?" {...field('city')} /></label>
                   <label className="check">
                     <input required type="checkbox" defaultChecked={values.current.confirm === 'yes'} onChange={e => { values.current.confirm = e.target.checked ? 'yes' : '' }} />
                     <span>I confirm this pen is mine, genuine, and pictured accurately. I have read the Seller Terms.</span>
                   </label>
-                  <p className="fee-note">Our team will review your submission and contact you about listing details.</p>
+                  <p className="fee-note">We will ask for your full address only once we have accepted your pen. Our team will review your submission and contact you about listing details.</p>
                 </>
               )}
 

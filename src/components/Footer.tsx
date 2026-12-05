@@ -22,7 +22,7 @@ export function Footer({ onSell }: { onSell: () => void }) {
           <SocialLinks />
         </div>
 
-        <div>
+        <div id="visit">
           <h4>Visit us</h4>
           <dl className="visit">
             <div>

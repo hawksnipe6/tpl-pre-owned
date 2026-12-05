@@ -15,6 +15,7 @@ export function Header({ onSell }: { onSell: () => void }) {
         <nav className={`nav${open ? ' open' : ''}`} aria-label="Primary">
           <a href="#pens" onClick={close}>Pens</a>
           <a href="#brands" onClick={close}>Brands</a>
+          <a href="#visit" onClick={close}>Contact</a>
           <button type="button" className="nav-sell" onClick={() => { close(); onSell() }}>Sell your pen</button>
           <a className="nav-shop" href={config.shopUrl} target="_blank" rel="noreferrer" onClick={close}>The Pen Lounge <Icon name="arrow-up-right" size={13} /></a>
         </nav>

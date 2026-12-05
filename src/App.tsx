@@ -25,9 +25,9 @@ export default function App() {
       <Header onSell={() => setSelling(true)} />
       <main>
         <Hero onSell={() => setSelling(true)} />
+        <Brands pens={catalog.status === 'ready' ? catalog.pens : []} onPick={pickBrand} />
         <Pens catalog={catalog} retry={retry} filters={filters} setFilters={setFilters} />
         <Sell onSell={() => setSelling(true)} />
-        <Brands pens={catalog.status === 'ready' ? catalog.pens : []} onPick={pickBrand} />
       </main>
       <Footer onSell={() => setSelling(true)} />
       <SellDialog open={selling} onClose={() => setSelling(false)} />
