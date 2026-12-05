@@ -1,6 +1,9 @@
-# TPL Collectors Website
+# TPL Pre-owned
 
-A small, responsive React + Vite experience for discovering pre-owned fountain pens and starting a seller submission.
+A small, plain React + Vite site with four jobs: **browse** pre-owned fountain pens, **buy** one, **sell** one, and see **which brands** The Pen Lounge carries.
+It is a **headless Shopify storefront**: pens come from Shopify's Storefront API, and product pages and checkout stay on Shopify.
+
+**Fountain pens only.** Anything in the collection that is not a fountain pen is left out of the site.
 
 ## Run locally
 
@@ -9,9 +12,81 @@ npm install
 npm run dev
 ```
 
-## Notes
+With no Shopify settings the site runs on **sample listings** (clearly labelled on the page). They are illustrative, not real stock.
 
-- Product cards are illustrative demo listings and link to the live Pen Lounge pre-owned collection. Replace `pens` in `src/App.tsx` with an approved product feed before launch.
-- Seller form is a frontend prototype. Wire the final step to a secure API, storage, email confirmation, and review workflow before accepting real submissions.
-- Seller terms summary reflects the linked Pen Lounge page, including its stated 7% marketplace fee. Confirm the full legal copy with the business before production.
-- Theme follows The Pen Lounge's warm cream and brown seller flow. Collection navigation points back to the main store.
+## Design
+
+Deliberately minimal, in the spirit of feelreformed.com: white page, one navy, one gold, square buttons, a neutral plate behind each pen, a link-column footer. No background textures, ornaments or stats. Motion is limited to small micro-animations (see below).
+
+- Fonts are only the two The Pen Lounge itself uses: **Urbanist** (titles) and **Work Sans** (text). No serif, no italics.
+- Colours: navy `#263244`, gold `#cd9f54`, plate `#f4f2ed`, white. The header's shop link uses a darker gold, `#9a6f1f`, because the brand gold is too pale to read as small text on white.
+- Header: "THE PEN LOUNGE" on the left, no sub-label. On the right, **Sell your pen** is a solid navy box and The Pen Lounge link is a gold box with white text. Both invert on hover (navy and gold become white with navy and gold text). On phones "Sell your pen" stays in the header bar next to the menu button instead of hiding in the menu.
+- **Selling is the main action.** The copy speaks to the visitor ("Find your next pen. Sell your old one.", "Sell your pen"), and the Sell your pen button appears in the header, as the solid gold button in the hero (Browse pens is only an outline), in a full-width gold band straight after the pens, and in the footer links.
+- **Capitals:** section headings, pen names and every button are uppercase (CSS `text-transform`, so the underlying text is unchanged).
+- **Micro-animations** (all in the Motion block at the end of `src/styles.css`, transform and opacity only): the hero settles in on load; nav links draw a gold underline; button arrows lean forward and buttons give a little when pressed; a pen's photo eases in on hover; the logo seal turns; logos and social icons lift; loading placeholders breathe; the sell dialog eases in; sections and pens rise as they scroll into view and the header gains a shadow once you scroll (scroll-linked, so only in browsers that support `animation-timeline`; others just show the page). Everything that moves is switched off when the visitor's system asks for reduced motion.
+- **Filters** are three plain selects: brand, price range and sort (featured, price low to high, price high to low). Only brands and price ranges that have a pen are offered, and a Clear link appears once a filter is set. Sold pens always stay last. Price ranges are in rupees (`PRICE_BANDS` in `src/lib/constants.ts`) and are hidden if any pen is priced in another currency.
+- **Sell dialog**: "Read the full seller terms" opens The Pen Lounge's full terms in a panel. On wide screens (960px and up) the dialog grows to the right and the panel scrolls on its own. Below that, the terms open underneath, and the toggle bar stays pinned to the top while you scroll so it can be collapsed at any point.
+- **Brands** is a slow, scrolling strip of maker logos (no list of names, and no pause button). It holds still while hovered or focused, and for visitors who ask for reduced motion it becomes a static wrapped row. A logo opens that maker's pens when one is for sale, otherwise it is just a logo. The logos are the ones The Pen Lounge already shows on its homepage (Visconti, Pilot, Pelikan, Lamy, Kaweco, Gravitas, Cross), copied into `public/brands/`. Montblanc, Parker, Sailor and Waterman have no logo file yet, so they appear only in the Brand filter. To add one, drop its logo in `public/brands/` and add a line to `src/data/brandLogos.ts` (`name` should match the Shopify vendor).
+- The footer follows The Pen Lounge's, kept plain: logo, about text and **Follow us** icons; **Visit us** (address with a directions link, hours, two phone numbers, email); Links; a **Stay up to date** newsletter form and the accepted-payments badge; and a bottom bar with the copyright and Privacy Policy, Terms & Conditions and Sitemap. The address, hours, phones, email, about text and payment image are copied from thepenlounge.com, so keep them in step with it (`src/components/Footer.tsx`, `public/brand/payments.png`). The social icons link to The Pen Lounge's real profile pages (`src/components/SocialLinks.tsx`); the LinkedIn one is a personal profile page. thepenlounge.com's own "Follow us" icons are share buttons pointing at a template page, and its newsletter form's action is still an unfilled placeholder, so neither was copied as is.
+- The hero is plain navy. To use a photo, add an `<img>` and an overlay to `src/components/Hero.tsx` and `.hero` in `src/styles.css`.
+
+## Connect a Shopify store
+
+1. Copy `.env.example` to `.env.local` and fill in:
+
+   | Variable | What it is |
+   | --- | --- |
+   | `VITE_SHOPIFY_STORE_DOMAIN` | The store's `*.myshopify.com` domain |
+   | `VITE_SHOPIFY_STOREFRONT_TOKEN` | The **public** Storefront API access token |
+   | `VITE_SHOPIFY_COLLECTION` | Collection handle holding the pre-owned pens (default `pre-owned-pens`) |
+   | `VITE_SHOPIFY_API_VERSION` | Storefront API version (default `2026-07`) |
+   | `VITE_SHOP_URL` | Customer-facing store URL, used for product, policy and seller-terms links |
+   | `VITE_SELLER_SUBMIT_URL` | Where the sell form POSTs. Empty means demo mode (nothing is sent, and the form says so) |
+   | `VITE_NEWSLETTER_URL` | Where the footer newsletter form POSTs JSON (`{ "email": "…" }`). Empty means demo mode: the form says "This is a preview, so nothing was sent." |
+
+   Everything prefixed `VITE_` is shipped to visitors' browsers. Use only the public Storefront token. Never put an Admin API token here.
+   The values are inlined at build time, so set them in your host's build environment and rebuild after changing them.
+
+2. In Shopify, get a Storefront access token (see Shopify's
+   [Storefront API getting started guide](https://shopify.dev/docs/storefronts/headless/building-with-the-storefront-api/getting-started))
+   and make sure the pre-owned collection is published to the sales channel that token belongs to.
+   A missing collection, or one that isn't published to that channel, shows the site's error state.
+
+3. Enter pen details on each Shopify product using this convention:
+
+   | Shopify field | Becomes |
+   | --- | --- |
+   | Product type | **Must say "fountain"** (e.g. `Fountain pen`) or the product is left out. If the type is blank, "fountain" in the title or a tag is enough |
+   | Vendor | Maker. Drives the "All makers" filter and the Brands list |
+   | Tag `condition:Very Good` | Grade shown on the card (New Old Stock, Excellent, Very Good, Fair / User or For Parts Only). It is not a filter |
+   | Tag `year:2021` | Year (carried in the data, not shown on the card) |
+   | Tags `material:Amber`, `nib:Fine 14k gold`, `filling:Piston` | The spec line under the title |
+   | Title | Model (a leading vendor name is dropped, so `Montblanc Meisterstück 146` shows as `Meisterstück 146`) |
+   | Featured image | Card photo (a drawn pen is shown if there is none, or it fails to load) |
+
+   Pens that are no longer available for sale stay visible, show **Sold** instead of a price, and are listed last.
+   Selecting a pen opens it on The Pen Lounge, which is where it is bought.
+
+4. The site links to standard Shopify paths on `VITE_SHOP_URL`: `/collections/<handle>`, `/pages/contact`, `/pages/sell-my-pen`,
+   `/policies/privacy-policy`, `/policies/terms-of-service` and `/sitemap.xml`. Create the `contact` and `sell-my-pen` pages in Shopify, or change the paths
+   in `src/lib/config.ts`. Until the store moves off WooCommerce, these links will not resolve on thepenlounge.com.
+
+## Code map
+
+- `src/lib/shopify.ts`: Storefront API client, the fountain-pen filter and the product-to-`Pen` mapping (query validated against API 2026-07)
+- `src/lib/usePens.ts`: loading, error and retry state; falls back to sample data when no store is configured
+- `src/lib/config.ts`: env settings and store links
+- `src/lib/submitPen.ts`: posts a seller submission to `VITE_SELLER_SUBMIT_URL`
+- `src/lib/subscribe.ts`: posts a newsletter sign-up to `VITE_NEWSLETTER_URL`
+- `src/data/brandLogos.ts`: the maker logos in the Brands strip
+- `src/data/samplePens.ts`: sample listings, in the same shape the Storefront API returns
+- `src/data/sellerTerms.ts`: The Pen Lounge's seller terms, copied word for word from thepenlounge.com/sell-my-pen/ (see below)
+- `src/components/`: `Header`, `Hero`, `Pens` (filters and grid), `PenCard`, `Brands` (logo strip), `Sell` (gold band), `SellDialog`, `TermsPanel`, `Footer`, `Newsletter`, `SocialLinks`
+
+## Still a prototype
+
+- **Seller endpoint** does not exist yet. The form validates and, once `VITE_SELLER_SUBMIT_URL` points at something, POSTs the answers and photos there. That endpoint needs to store the submission and photos and, if wanted, create a draft product through the Admin API. That needs a server-side Admin token, so it can't live in this front end.
+- **Seller terms** in the panel are a copy (taken 2026-12-04), so they can go stale. If The Pen Lounge edits its terms, update `src/data/sellerTerms.ts` to match. The four-point summary above the panel (including the 7% commission) is a short paraphrase of them. The source has a few leftovers that are reproduced as published: the bracketed `[www.thepenlounge.com]` and `[Razor Pay, Stripe, PayPal etc` placeholders, an unbalanced quote in the opening definition, and clause 3.3's missing full stop. Worth fixing at the source.
+- **Newsletter endpoint** does not exist yet. Until `VITE_NEWSLETTER_URL` points at something that accepts `{ "email": "…" }` (a mailing-list form endpoint, or a small function in front of one), the form only validates the address and says nothing was sent.
+- **Brand logos** cover only the makers The Pen Lounge shows on its homepage. The strip shows them whether or not that maker has a pen in the collection right now.
+- **Shopify-style links** (`/pages/...`, `/policies/...`, `/sitemap.xml`) do not resolve on the current WooCommerce thepenlounge.com.

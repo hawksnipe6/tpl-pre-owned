@@ -1,72 +1,36 @@
-import { useMemo, useState, type FormEvent } from 'react'
-type IconName = 'arrow-down' | 'arrow-right' | 'arrow-up-right' | 'chevron-down' | 'help' | 'feather' | 'heart' | 'menu' | 'search' | 'shield' | 'sliders' | 'upload' | 'close'
-function Icon({ name, size = 16, fill = 'none' }: { name: IconName; size?: number; fill?: string }) {
-  const paths: Record<IconName, React.ReactNode> = {
-    'arrow-down': <><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></>,
-    'arrow-right': <><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>,
-    'arrow-up-right': <><path d="M7 17 17 7"/><path d="M7 7h10v10"/></>,
-    'chevron-down': <path d="m6 9 6 6 6-6"/>,
-    help: <><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></>,
-    feather: <><path d="M20.2 3.8c-3.2-2-8.2.1-10.7 2.7C6.1 9.9 5 15 4 20c5-1 10.1-2.1 13.5-5.5 2.6-2.5 4.7-7.5 2.7-10.7Z"/><path d="M4 20 14 10"/><path d="M12 12H8"/><path d="M10 14v-4"/></>,
-    heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" fill={fill}/>,
-    menu: <><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></>,
-    search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
-    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></>,
-    sliders: <><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></>,
-    upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></>,
-    close: <><path d="m18 6-12 12"/><path d="m6 6 12 12"/></>,
+import { useState } from 'react'
+import { Brands } from './components/Brands'
+import { Footer } from './components/Footer'
+import { Header } from './components/Header'
+import { Hero } from './components/Hero'
+import { Pens } from './components/Pens'
+import { Sell } from './components/Sell'
+import { SellDialog } from './components/SellDialog'
+import { ANY_PRICE, DEFAULT_FILTERS, type Filters } from './lib/constants'
+import { usePens } from './lib/usePens'
+
+export default function App() {
+  const { catalog, retry } = usePens()
+  const [selling, setSelling] = useState(false)
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
+
+  // Picking a brand shows all of its pens, whatever price range was set before.
+  const pickBrand = (brand: string) => {
+    setFilters(f => ({ ...f, brand, price: ANY_PRICE }))
+    document.getElementById('pens')?.scrollIntoView({ behavior: 'smooth' })
   }
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
+
+  return (
+    <>
+      <Header onSell={() => setSelling(true)} />
+      <main>
+        <Hero onSell={() => setSelling(true)} />
+        <Pens catalog={catalog} retry={retry} filters={filters} setFilters={setFilters} />
+        <Sell onSell={() => setSelling(true)} />
+        <Brands pens={catalog.status === 'ready' ? catalog.pens : []} onPick={pickBrand} />
+      </main>
+      <Footer onSell={() => setSelling(true)} />
+      <SellDialog open={selling} onClose={() => setSelling(false)} />
+    </>
+  )
 }
-
-const shop = 'https://thepenlounge.com'
-const brands = ['All makers', 'Montblanc', 'Pilot', 'Pelikan', 'Parker', 'Sailor', 'Lamy', 'Kaweco', 'Waterman']
-const pens = [
-  { brand:'Pilot', model:'Custom 823', detail:'Amber · 14k gold · Fine', price:'₹21,500', condition:'Very good', category:'Everyday icons', year:'2021', image:'https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=1000&q=85', tone:'sand' },
-  { brand:'Montblanc', model:'Meisterstück 146', detail:'Black · 14k gold · Medium', price:'₹38,000', condition:'Excellent', category:'Collector classics', year:'2018', image:'https://images.unsplash.com/photo-1595231712325-9fedecef5db4?auto=format&fit=crop&w=1000&q=85', tone:'clay' },
-  { brand:'Pelikan', model:'Souverän M400', detail:'Tortoiseshell · 14k gold · Fine', price:'₹25,000', condition:'Very good', category:'Collector classics', year:'2019', image:'https://images.unsplash.com/photo-1585336261022-680e295ce3fe?auto=format&fit=crop&w=1000&q=85', tone:'green' },
-  { brand:'Kaweco', model:'AL Sport', detail:'Raw aluminium · Steel · Medium', price:'₹5,800', condition:'Like new', category:'Everyday icons', year:'2023', image:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1000&q=85', tone:'blue' },
-  { brand:'Sailor', model:'Pro Gear Slim', detail:'Shikiori · 14k gold · Fine', price:'₹15,500', condition:'Excellent', category:'Japanese craft', year:'2022', image:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1000&q=85', tone:'rose' },
-  { brand:'Parker', model:'Duofold Centennial', detail:'Big Red · 18k gold · Medium', price:'₹32,000', condition:'Good', category:'Collector classics', year:'2017', image:'https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=1000&q=85', tone:'amber' },
-]
-
-type Modal = 'terms' | 'sell' | null
-
-function App() {
-  const [modal, setModal] = useState<Modal>(null)
-  const [accepted, setAccepted] = useState(false)
-  const [brand, setBrand] = useState('All makers')
-  const [category, setCategory] = useState('All pens')
-  const [search, setSearch] = useState('')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [step, setStep] = useState(1)
-  const [favorites, setFavorites] = useState<string[]>([])
-  const filtered = useMemo(() => pens.filter(p => (brand==='All makers'||p.brand===brand) && (category==='All pens'||p.category===category) && `${p.brand} ${p.model} ${p.detail}`.toLowerCase().includes(search.toLowerCase())), [brand,category,search])
-  const startSelling = () => { if (!accepted) setModal('terms'); else { setStep(1); setModal('sell') } }
-  const acceptTerms = () => { setAccepted(true); setModal('sell'); setStep(1) }
-  const submit = (e: FormEvent) => { e.preventDefault(); if(step<3) setStep(step+1); else { setModal(null); setStep(1); window.alert('Your pen is ready for the team’s review. We’ll be in touch shortly.') } }
-
-  return <>
-    <div className="announcement">A good pen deserves another story <span>·</span> Thoughtfully rehomed in India</div>
-    <header className="nav"><a className="wordmark" href="#top"><span className="mark"><Icon name="feather" size={20}/></span><span>the pen lounge<small>COLLECTORS</small></span></a><button className="menu-toggle" aria-label="Toggle menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<Icon name="close"/>:<Icon name="menu"/>}</button><nav className={menuOpen?'open':''}><a className="active" href="#collection">Pre-owned pens</a><a href="#how-it-works">How it works</a><a href="#about">Our approach</a><a href={`${shop}/`} target="_blank" rel="noreferrer">The Pen Lounge <Icon name="arrow-up-right" size={13}/></a></nav><button className="nav-sell" onClick={startSelling}>Sell your pen <Icon name="arrow-right" size={15}/></button></header>
-    <main id="top">
-      <section className="hero"><div className="hero-copy"><p className="eyebrow"><span className="dot"/> THE PRE-OWNED COLLECTION</p><h1>Good pens<br/>find <em>new hands.</em></h1><p className="hero-sub">A carefully considered home for pre-loved fountain pens. Find a piece of writing history—or pass yours along.</p><div className="hero-actions"><a className="button dark" href="#collection">Explore the collection <Icon name="arrow-down" size={16}/></a><button className="button outline" onClick={startSelling}>Sell your fountain pen <Icon name="arrow-right" size={16}/></button></div><div className="hero-proof"><div className="proof-avatars"><span>✳</span><span>✍</span><span>◉</span></div><p><b>For the love of the written word.</b><br/>Curated by The Pen Lounge, Thane.</p></div></div><div className="hero-art"><div className="art-frame"><img src="https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=1500&q=90" alt="A fountain pen resting on textured paper"/><div className="image-caption"><span>OBJECTS WITH A PAST</span><span>01 — 06</span></div></div><div className="floating-note"><span className="note-icon"><Icon name="feather" size={17}/></span><span>Made to be<br/><b>written with.</b></span><span className="note-line"/></div><div className="hero-index">SINCE ALWAYS <span>·</span> FOR WHAT'S NEXT</div></div></section>
-      <div className="ticker"><span>FOUND AGAIN</span><i>✳</i><span>WRITTEN INTO THE NEXT CHAPTER</span><i>✳</i><span>FOUND AGAIN</span><i>✳</i><span>WRITTEN INTO THE NEXT CHAPTER</span></div>
-      <section className="collection section" id="collection"><div className="section-head"><div><p className="eyebrow">A SMALL, GOOD THING</p><h2>Find your <em>next favourite.</em></h2><p className="section-intro">Every pen has a story. Browse pieces selected for their character, craft, and condition.</p></div><a className="text-link" href={`${shop}/product-category/pre-owned-pens/`} target="_blank" rel="noreferrer">View all on The Pen Lounge <Icon name="arrow-up-right" size={15}/></a></div>
-        <div className="filterbar"><div className="tabs">{['All pens','Collector classics','Everyday icons','Japanese craft'].map(c=><button key={c} className={category===c?'selected':''} onClick={()=>setCategory(c)}>{c}</button>)}</div><div className="filter-tools"><label className="search"><Icon name="search" size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a pen"/></label><label className="brand-select"><Icon name="sliders" size={15}/><select value={brand} onChange={e=>setBrand(e.target.value)} aria-label="Filter by maker">{brands.map(b=><option key={b}>{b}</option>)}</select><Icon name="chevron-down" size={14}/></label></div></div>
-        <div className="product-grid">{filtered.map((p,i)=><article className="product" key={p.brand+p.model} style={{animationDelay:`${i*55}ms`}}><a className={`product-image ${p.tone}`} href={`${shop}/product-category/pre-owned-pens/`} target="_blank" rel="noreferrer"><img src={p.image} alt={`${p.brand} ${p.model} fountain pen`} loading="lazy"/><span className="condition">{p.condition}</span><button className={`favorite ${favorites.includes(p.model)?'liked':''}`} aria-label="Save pen" onClick={e=>{e.preventDefault();setFavorites(favorites.includes(p.model)?favorites.filter(x=>x!==p.model):[...favorites,p.model])}}><Icon name="heart" size={17} fill={favorites.includes(p.model)?'currentColor':'none'}/></button><span className="view-arrow"><Icon name="arrow-up-right" size={17}/></span></a><div className="product-meta"><div><span className="product-brand">{p.brand} <span>· {p.year}</span></span><h3>{p.model}</h3><p>{p.detail}</p></div><strong>{p.price}</strong></div></article>)}</div>
-        {filtered.length===0&&<div className="empty">No pens match that search just yet. Try another maker or category.</div>}
-        <div className="collection-foot"><span>Showing {filtered.length} considered pieces</span><a href={`${shop}/product-category/pre-owned-pens/`} target="_blank" rel="noreferrer">More at the main shop <Icon name="arrow-right" size={14}/></a></div>
-      </section>
-      <section className="sell-banner" id="about"><div className="banner-symbol">✳</div><div><p className="eyebrow">THE NEXT CHAPTER STARTS WITH YOU</p><h2>Let your pen<br/>write <em>somewhere new.</em></h2><p>Our team reviews every submission with care, then helps your pen find a collector who will love it.</p><button className="button light" onClick={startSelling}>Tell us about your pen <Icon name="arrow-right" size={16}/></button></div><div className="banner-stamp"><span>THOUGHTFULLY<br/>REHOMED</span><Icon name="feather" size={28}/><small>THANE · INDIA</small></div></section>
-      <section className="how section" id="how-it-works"><div className="how-title"><p className="eyebrow">A SIMPLE PROCESS</p><h2>From your desk<br/>to <em>theirs.</em></h2><p>We keep the process personal, clear, and easy to follow.</p><button className="text-link" onClick={startSelling}>Start a submission <Icon name="arrow-right" size={15}/></button></div><div className="steps"><div className="step"><span className="step-no">01</span><span className="step-icon"><Icon name="feather"/></span><div><h3>Tell us about it</h3><p>Share a few details about your pen, its history, and condition.</p></div></div><div className="step"><span className="step-no">02</span><span className="step-icon"><Icon name="upload"/></span><div><h3>Show us the details</h3><p>Add clear, original photos so our team can take a closer look.</p></div></div><div className="step"><span className="step-no">03</span><span className="step-icon"><Icon name="shield"/></span><div><h3>We review together</h3><p>Our team gets back to you with next steps and a suggested listing.</p></div></div></div></section>
-      <section className="makers"><p className="eyebrow">A FEW FAMILIAR NAMES</p><div>{['MONTBLANC','PILOT','PELIKAN','PARKER','SAILOR','LAMY','KAWECO','WATERMAN'].map((b,i)=><span key={b} className={`maker m${i}`}>{b}</span>)}</div><a href={`${shop}/product-category/fountain-pens/`} target="_blank" rel="noreferrer">Explore the wider Pen Lounge collection <Icon name="arrow-up-right" size={14}/></a></section>
-      <section className="endnote"><Icon name="help" size={19}/><p>Curious about buying, selling, or caring for your pen?</p><a href={`${shop}/contact-us/`} target="_blank" rel="noreferrer">We’re happy to help <Icon name="arrow-right" size={14}/></a></section>
-    </main>
-    <footer><a className="wordmark footmark" href="#top"><span className="mark"><Icon name="feather" size={19}/></span><span>the pen lounge<small>COLLECTORS</small></span></a><span>Good things get passed on.</span><div><a href={`${shop}/privacy-policy/`} target="_blank" rel="noreferrer">Privacy</a><a href={`${shop}/terms-and-conditions/`} target="_blank" rel="noreferrer">Terms</a><span>© The Pen Lounge 2026</span></div></footer>
-    {modal&&<div className="modal-scrim" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(null)}}><section className={`modal ${modal==='terms'?'terms-modal':''}`} role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="modal-close" aria-label="Close dialog" onClick={()=>setModal(null)}><Icon name="close" size={20}/></button>{modal==='terms'?<><p className="eyebrow">BEFORE YOU SELL</p><h2 id="modal-title">A few things<br/>to <em>know first.</em></h2><p className="terms-lead">Selling a pre-owned pen should feel simple. Here are the essentials before you begin.</p><div className="terms-highlights"><div><span>01</span><p><b>For genuine pens, only.</b> You must own the pen and be able to confirm it is authentic, accurately described, and shown in your own photos.</p></div><div><span>02</span><p><b>A 7% marketplace fee.</b> This is deducted from the completed sale price. Payment processing fees may also apply.</p></div><div><span>03</span><p><b>You handle safe shipping.</b> Ship within 2 business days of a sale, use trackable packaging, and share the tracking details.</p></div><div><span>04</span><p><b>Buyers are protected.</b> If a pen is materially different from its listing, a return and refund may be required.</p></div></div><button className="full-terms" onClick={()=>window.open(`${shop}/sell-my-pen/`,'_blank','noreferrer')}>Read the full seller terms <Icon name="arrow-up-right" size={15}/></button><p className="terms-small">By continuing, you confirm you are 18 or older and agree to the full Seller Terms, including the 7% fee, authenticity requirements, shipping responsibilities, and buyer protection policy.</p><button className="button dark full-button" onClick={acceptTerms}>I understand — continue <Icon name="arrow-right" size={16}/></button><button className="cancel-link" onClick={()=>setModal(null)}>I’ll come back later</button></>:<><p className="eyebrow">YOUR PEN, A NEW CHAPTER</p><h2 id="modal-title">{step===3?'Take a closer look.':'Let’s get to know it.'}</h2><div className="step-progress"><span className={step>=1?'done':''}>01 <small>Your details</small></span><i/><span className={step>=2?'done':''}>02 <small>The pen</small></span><i/><span className={step>=3?'done':''}>03 <small>Photos</small></span></div><form onSubmit={submit}>{step===1?<><p className="form-intro">First, how can we reach you about your submission?</p><label>Full name<input required placeholder="Your name"/></label><div className="form-row"><label>Phone / WhatsApp<input required type="tel" placeholder="+91"/></label><label>Email address<input required type="email" placeholder="you@example.com"/></label></div><label>City<input required placeholder="Where are you based?"/></label><label>Address<textarea required rows={2} placeholder="Your address"/></label></>:step===2?<><p className="form-intro">A little detail helps us review your pen properly.</p><div className="form-row"><label>Brand<input required list="makers" placeholder="e.g. Pilot"/><datalist id="makers">{brands.slice(1).map(b=><option key={b}/>)}</datalist></label><label>Model<input required placeholder="e.g. Custom 823"/></label></div><div className="form-row"><label>Nib size & material<input placeholder="e.g. Fine, 14k gold"/></label><label>Filling system<input placeholder="Piston, converter…"/></label></div><div className="form-row"><label>Material / colour<input placeholder="e.g. Amber resin"/></label><label>Year (if known)<input placeholder="e.g. 2021"/></label></div><label>Condition<select required defaultValue=""><option value="" disabled>Select condition</option>{['Unused / Mint','Like new','Good','Fair (visible wear)','Needs repair'].map(x=><option key={x}>{x}</option>)}</select></label><label>Condition notes<textarea required rows={3} placeholder="Wear, repairs, personalisation, or anything else we should know"/></label></>:<><p className="form-intro">Add up to five original photos of the actual pen in good, even light.</p><label className="upload-box"><Icon name="upload" size={23}/><b>Choose photos</b><span>JPG, PNG or WebP · up to 5 MB each</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>{if(e.target.files?.length) e.currentTarget.parentElement!.querySelector('.file-count')!.textContent=`${e.target.files.length} photo${e.target.files.length===1?'':'s'} selected`}}/><span className="file-count">Front · nib · cap & clip · barrel · extras</span></label><label className="checkline"><input required type="checkbox"/> I confirm this pen is mine, genuine, and pictured accurately. I have read the Seller Terms.</label><p className="fee-note">The 7% marketplace fee is deducted after a sale. Our team will review your submission and contact you about listing details.</p></>}
-        <div className="form-actions">{step>1&&<button type="button" className="button outline" onClick={()=>setStep(step-1)}>Back</button>}<button type="submit" className="button dark">{step<3?'Continue': 'Send for review'} <Icon name="arrow-right" size={16}/></button></div></form></>}</section></div>}
-  </>
-}
-
-export default App

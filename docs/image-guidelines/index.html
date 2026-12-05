@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Home page images: placeholder guidelines | The Pen Lounge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --navy:#263244; --ink:#1d2430; --muted:#687180; --gold:#cd9f54; --gold-ink:#9a6f1f; --plate:#f4f2ed; --line:#e5e2db; }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 16mm 15mm; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 400 14px/1.6 'Work Sans', system-ui, sans-serif; color: var(--ink); background: #fff; }
+  .page { width: min(860px, 100% - 48px); margin: 0 auto; padding: 48px 0 64px; }
+  h1, h2, h3 { margin: 0; font-family: 'Urbanist', system-ui, sans-serif; color: var(--navy); line-height: 1.15; }
+  h1 { font-size: 34px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  h2 { margin-top: 44px; padding-top: 18px; border-top: 2px solid var(--gold); font-size: 22px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  h3 { margin: 22px 0 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  p { margin: 0 0 10px; }
+  h2 + p { margin-top: 12px; }
+  .lead { max-width: 62ch; margin-top: 12px; font-size: 16px; color: var(--muted); }
+  .eyebrow { margin-bottom: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-ink); }
+  .section-tag { display: inline-block; margin-right: 10px; padding: 3px 9px; background: var(--navy); font: 600 12px/1.4 'Work Sans', sans-serif; letter-spacing: 0.08em; color: #fff; vertical-align: 3px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 13px; }
+  th, td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--plate); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy); }
+  td b { color: var(--navy); }
+  .num { white-space: nowrap; font-weight: 600; color: var(--navy); }
+  code { padding: 1px 5px; background: var(--plate); font: 500 12px/1.5 ui-monospace, 'SFMono-Regular', Consolas, monospace; color: var(--navy); }
+
+  ul { margin: 6px 0 12px; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .dos li::marker { color: var(--gold-ink); content: '✓  '; }
+  .donts li::marker { color: var(--muted); content: '✕  '; }
+  .note { margin: 14px 0; padding: 12px 16px; background: var(--plate); font-size: 13px; }
+  .note b { color: var(--navy); }
+
+  /* The drawn frames: each is the real shape of the image, to scale with its neighbours */
+  .frames { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px; margin: 18px 0 8px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  figcaption b { display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy); }
+  .box { position: relative; background: var(--plate); border: 1px solid #cfcbc2; overflow: hidden;
+         background-image: linear-gradient(to top right, transparent calc(50% - .5px), #d8d4ca calc(50% - .5px), #d8d4ca calc(50% + .5px), transparent calc(50% + .5px)),
+                           linear-gradient(to bottom right, transparent calc(50% - .5px), #d8d4ca calc(50% - .5px), #d8d4ca calc(50% + .5px), transparent calc(50% + .5px)); }
+  .safe, .logo-area { position: absolute; border: 1.5px dashed var(--gold-ink); }
+  .safe { inset: 20% 10%; }
+  .logo-area { inset: 15%; background: rgba(255,255,255,.7); }
+  .zone { position: absolute; top: 0; left: 0; right: 0; height: 33.3333%; border-bottom: 1.5px dashed var(--gold-ink);
+          background: repeating-linear-gradient(135deg, rgba(154,111,31,.16) 0 5px, transparent 5px 10px); }
+  .tag { position: absolute; left: 6px; top: 5px; padding: 1px 5px; background: #fff; font: 600 9.5px/1.5 'Work Sans', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-ink); }
+  .zone .tag { top: auto; bottom: 5px; }
+  .dim { position: absolute; right: 6px; bottom: 5px; padding: 1px 5px; background: var(--navy); font: 600 9.5px/1.5 'Work Sans', sans-serif; letter-spacing: .04em; color: #fff; }
+  .centre { position: absolute; inset: 0; display: grid; place-items: center; font: 700 12px/1 'Urbanist', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #9b968a; }
+
+  .check { list-style: none; padding: 0; }
+  .check li { position: relative; padding-left: 28px; margin: 7px 0; }
+  .check li::before { content: ''; position: absolute; left: 0; top: 4px; width: 15px; height: 15px; border: 1.5px solid var(--navy); }
+  .keep { break-inside: avoid; }
+  footer { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } table { font-size: 12px; } th, td { padding: 8px; } }
+  @media print {
+    .page { width: auto; padding: 0; }
+    body { font-size: 12px; } table { font-size: 11.5px; } th, td { padding: 7px 10px; }
+    h1 { font-size: 28px; } h2 { margin-top: 26px; padding-top: 14px; font-size: 19px; break-after: avoid; } .lead { font-size: 14px; }
+    .keep, table, figure, .frames, .note { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <p class="eyebrow">The Pen Lounge · Pre-owned</p>
+  <h1>Home page images</h1>
+  <p class="lead">Exact sizes, shapes and rules for the images on the home page, and a labelled placeholder for each, so the layout can be reviewed before the final photographs arrive.</p>
+
+  <!-- ===================== AT A GLANCE ===================== -->
+  <h2>Sizes at a glance</h2>
+  <table>
+    <thead><tr><th>Section</th><th>Image</th><th>Exact size</th><th>Shape</th><th>How many</th><th>Format</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1 · Hero</td><td>Desktop</td><td class="num">2560 × 1440 px</td><td>16:9 landscape</td><td>1</td><td rowspan="3">JPG, WebP or PNG</td></tr>
+      <tr><td class="num">1 · Hero</td><td>Mobile</td><td class="num">1200 × 1800 px</td><td>2:3 portrait</td><td>1</td></tr>
+      <tr><td class="num">2 · Collection cards</td><td>Photo at rest</td><td class="num">900 × 1125 px</td><td>4:5 portrait</td><td>4, all the same size</td></tr>
+      <tr><td class="num">4 · Brands</td><td>Brand logo</td><td class="num">600 × 675 px</td><td>8:9 portrait</td><td>One per brand</td><td><b>PNG</b> (required)</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Section 3 is not in the brief.</b> The brief lists sections 1, 2 and 4. If there is a section 3, send its size and it will be added here.</div>
+  <p>Sizes are exact pixel dimensions, as shown in the theme editor's image fields. Export at exactly these sizes. Do not stretch an image to fit, and do not enlarge a small one: if a source is too small, send it anyway and say so.</p>
+
+  <!-- ===================== SECTION 1 ===================== -->
+  <h2><span class="section-tag">1</span>Hero</h2>
+  <p>The first thing a visitor sees. Two separate images: one for desktop, one for mobile.</p>
+  <div class="frames">
+    <figure style="width:380px">
+      <div class="box" style="aspect-ratio:16/9"><div class="safe"><span class="tag">Safe area</span></div><div class="centre">Desktop</div><span class="dim">2560 × 1440</span></div>
+      <figcaption><b>Desktop · 16:9 landscape</b>Keep the pen inside the dashed safe area.</figcaption>
+    </figure>
+    <figure style="width:150px">
+      <div class="box" style="aspect-ratio:2/3"><div class="safe"><span class="tag">Safe area</span></div><div class="centre">Mobile</div><span class="dim">1200 × 1800</span></div>
+      <figcaption><b>Mobile · 2:3 portrait</b>Same idea, taller shape.</figcaption>
+    </figure>
+  </div>
+
+  <div class="two keep">
+    <div>
+      <h3>Do</h3>
+      <ul class="dos">
+        <li>Compose the mobile image for its own tall shape. Do not crop the desktop image to make it.</li>
+        <li>Shoot both from the same scene and lighting, so they read as one set.</li>
+        <li>Keep the pen, nib and anything important inside the safe area: the middle 80% across and 60% down. Desktop: 256 px in from each side, 288 px in from top and bottom. Mobile: 120 px in from each side, 360 px in from top and bottom.</li>
+        <li>Leave a calm, low-detail area where the headline and buttons can sit. Our suggestion: the left third on desktop and the lower third on mobile. Confirm before shooting.</li>
+        <li>Match the mood of the supplied samples: warm, low-key light, lamplit study, leather, wood, golden nib.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Do not</h3>
+      <ul class="donts">
+        <li>No text, logos, watermarks, borders or rounded corners in the image. The page adds the headline.</li>
+        <li>No important detail near the edges. The picture is cropped differently on different screens, and the edges are the first to go.</li>
+        <li>No busy detail behind the text area.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Files</h3>
+  <ul>
+    <li><code>home-hero-desktop_2560x1440.jpg</code> and <code>home-hero-mobile_1200x1800.jpg</code> (or <code>.webp</code> / <code>.png</code>).</li>
+    <li>Weight: aim for under 400 KB desktop and 250 KB mobile as JPG or WebP. A PNG photograph of this size runs to several MB and slows the first screen, so use PNG here only if it is asked for.</li>
+  </ul>
+
+  <!-- ===================== SECTION 2 ===================== -->
+  <h2><span class="section-tag">2</span>Collection cards</h2>
+  <p>Four cards in a row, one per collection. The photo is the one shown at rest. <b>All four must be exactly the same size.</b></p>
+  <div class="frames">
+    <figure style="width:120px"><div class="box" style="aspect-ratio:4/5"><div class="zone"><span class="tag">Label</span></div><div class="centre" style="padding-top:34%">1</div><span class="dim">900 × 1125</span></div></figure>
+    <figure style="width:120px"><div class="box" style="aspect-ratio:4/5"><div class="zone"><span class="tag">Label</span></div><div class="centre" style="padding-top:34%">2</div><span class="dim">900 × 1125</span></div></figure>
+    <figure style="width:120px"><div class="box" style="aspect-ratio:4/5"><div class="zone"><span class="tag">Label</span></div><div class="centre" style="padding-top:34%">3</div><span class="dim">900 × 1125</span></div></figure>
+    <figure style="width:120px"><div class="box" style="aspect-ratio:4/5"><div class="zone"><span class="tag">Label</span></div><div class="centre" style="padding-top:34%">4</div><span class="dim">900 × 1125</span></div></figure>
+  </div>
+  <p style="font-size:12px;color:var(--muted)">4:5 portrait. The hatched band is where the card's label is laid over the photo (in the sample it sits near the top).</p>
+
+  <div class="two keep">
+    <div>
+      <h3>Do</h3>
+      <ul class="dos">
+        <li>Use the same camera distance, angle and pen size in all four, so the row reads as a set.</li>
+        <li>Backgrounds may differ from card to card, as in the sample, but keep their brightness and weight similar.</li>
+        <li>Keep the pen clear of the top third, where the label goes. Keep that band calm.</li>
+        <li>Keep the pen sharp and fully in frame, with room around it.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Do not</h3>
+      <ul class="donts">
+        <li>No text, logos or frames in the photo. The card adds its own label.</li>
+        <li>No different sizes or shapes, even by a few pixels.</li>
+        <li>No strong pattern behind the label band, because it makes the label hard to read.</li>
+      </ul>
+    </div>
+  </div>
+  <table class="keep">
+    <thead><tr><th>Card</th><th>Collection</th><th>File</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>To be confirmed</td><td><code>collection-card-1_900x1125.jpg</code></td></tr>
+      <tr><td class="num">2</td><td>To be confirmed</td><td><code>collection-card-2_900x1125.jpg</code></td></tr>
+      <tr><td class="num">3</td><td>To be confirmed</td><td><code>collection-card-3_900x1125.jpg</code></td></tr>
+      <tr><td class="num">4</td><td>To be confirmed</td><td><code>collection-card-4_900x1125.jpg</code></td></tr>
+    </tbody>
+  </table>
+
+  <!-- ===================== SECTION 4 ===================== -->
+  <h2><span class="section-tag">4</span>Brand logos</h2>
+  <p>One image per brand, <b>all as PNG</b>. The editor field is optional, but the aim is to supply every brand.</p>
+  <div class="frames">
+    <figure style="width:180px">
+      <div class="box" style="aspect-ratio:600/675"><div class="logo-area"><span class="tag">Logo area</span></div><div class="centre">Logo</div><span class="dim">600 × 675</span></div>
+      <figcaption><b>600 × 675 px · 8:9 portrait</b>Logo centred inside the dashed area.</figcaption>
+    </figure>
+  </div>
+
+  <div class="two keep">
+    <div>
+      <h3>Do</h3>
+      <ul class="dos">
+        <li>Export as PNG with a transparent background. If that is not possible, use a flat pure-white background.</li>
+        <li>Centre the logo with at least 15% clear space on every side: the logo fits inside 420 × 473 px.</li>
+        <li>Use the brand's own full-colour or dark one-colour logo, from its press kit or a vector original (SVG, EPS, AI) exported to PNG.</li>
+        <li>One brand, one file. Same size, same clear space, every time.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Do not</h3>
+      <ul class="donts">
+        <li>Do not send the logo on a square canvas (the brief's sample, <code>pelikan_1_1000x1000.png</code>, is 1000 × 1000). The frame is portrait, so re-export it at 600 × 675.</li>
+        <li>No white-on-transparent logos: they vanish on a light page.</li>
+        <li>No shadows, boxes, taglines or lifestyle photos around the logo.</li>
+        <li>Do not enlarge small logos. The logos on the live site are only about 180 × 100 px and will look soft at this size, so get originals.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Brand checklist</h3>
+  <table class="keep">
+    <thead><tr><th>Brand</th><th>Where it comes from</th><th>File</th></tr></thead>
+    <tbody>
+      <tr><td>Visconti</td><td rowspan="7">Shown on the current Pen Lounge home page</td><td><code>visconti_600x675.png</code></td></tr>
+      <tr><td>Pilot</td><td><code>pilot_600x675.png</code></td></tr>
+      <tr><td>Pelikan</td><td><code>pelikan_600x675.png</code></td></tr>
+      <tr><td>Lamy</td><td><code>lamy_600x675.png</code></td></tr>
+      <tr><td>Kaweco</td><td><code>kaweco_600x675.png</code></td></tr>
+      <tr><td>Gravitas</td><td><code>gravitas_600x675.png</code></td></tr>
+      <tr><td>Cross</td><td><code>cross_600x675.png</code></td></tr>
+      <tr><td>Parker</td><td rowspan="3">Named in the store's footer text. Confirm whether to include</td><td><code>parker_600x675.png</code></td></tr>
+      <tr><td>Waterman</td><td><code>waterman_600x675.png</code></td></tr>
+      <tr><td>Diamine</td><td><code>diamine_600x675.png</code></td></tr>
+    </tbody>
+  </table>
+
+  <!-- ===================== ALL IMAGES ===================== -->
+  <h2>For every image</h2>
+  <div class="two">
+    <div>
+      <ul>
+        <li><b>Colour:</b> sRGB.</li>
+        <li><b>Names:</b> lowercase, no spaces, parts joined with <code>_</code>, ending in the size, as in the tables above.</li>
+        <li><b>Quality:</b> sharp, correctly exposed, no visible compression, no banding in dark areas.</li>
+        <li><b>Consistency:</b> the same colour grade and warmth across the whole set.</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><b>Alt text:</b> send one short plain sentence per image saying what is in it, for example "Fountain pen resting on a leather notebook under warm lamplight". Screen readers read this out.</li>
+        <li><b>Rights:</b> only send photographs and logos that can be used on the site. Brand logos come from the brand's own press kit.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Using the placeholders</h2>
+  <p>Each slot has a labelled placeholder at its exact size, in the <code>placeholders</code> folder next to this page. Upload them in the matching slots to check the layout. The placeholder shows the safe area, label zone or logo area for that slot.</p>
+  <table class="keep">
+    <thead><tr><th>Slot</th><th>Placeholder file</th></tr></thead>
+    <tbody>
+      <tr><td>Hero, desktop</td><td><code>PLACEHOLDER_home-hero-desktop_2560x1440.png</code></td></tr>
+      <tr><td>Hero, mobile</td><td><code>PLACEHOLDER_home-hero-mobile_1200x1800.png</code></td></tr>
+      <tr><td>Collection cards 1 to 4</td><td><code>PLACEHOLDER_collection-card-1_900x1125.png</code> to <code>…-4_900x1125.png</code></td></tr>
+      <tr><td>Brand logo</td><td><code>PLACEHOLDER_brand-logo_600x675.png</code></td></tr>
+    </tbody>
+  </table>
+  <p>Replace each placeholder with the final image of the same size. Do not leave a placeholder live.</p>
+
+  <h2>Before you send</h2>
+  <ul class="check">
+    <li>Every image is at its exact size (check the pixel dimensions, not just the shape).</li>
+    <li>Hero: a desktop and a mobile image, composed separately, subject inside the safe area.</li>
+    <li>Collection cards: four images, identical size, label band kept clear.</li>
+    <li>Brand logos: PNG, centred, 15% clear space, one file per brand.</li>
+    <li>No text, watermarks or frames baked into any photo.</li>
+    <li>Files named as shown above, with an alt-text sentence for each.</li>
+  </ul>
+
+  <footer>The Pen Lounge · Home page image guidelines · Sizes taken from the theme editor fields in the supplied "Home Page Images" brief.</footer>
+</main>
+</body>
+</html>

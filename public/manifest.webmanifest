@@ -1,1 +1,10 @@
-{"name":"The Pen Lounge Collectors","short_name":"TPL Collectors","start_url":"/","display":"standalone","background_color":"#f8f5ef","theme_color":"#75451f","description":"A considered home for pre-owned fountain pens."}
+{
+  "name": "The Pen Lounge Pre-owned",
+  "short_name": "TPL Pre-owned",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f2",
+  "theme_color": "#263244",
+  "description": "Find your next pre-owned fountain pen, or sell your own.",
+  "icons": [{ "src": "/brand/logo.webp", "sizes": "180x180", "type": "image/webp" }]
+}
