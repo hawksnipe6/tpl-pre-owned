@@ -15,6 +15,9 @@ export type Pen = {
   amount: number
   currency: string
   available: boolean
-  url: string
+  /** The pen's page on the store. Absent when the store has no Online Store channel (headless only). */
+  url?: string
+  /** What goes into the cart when there is no page to open. */
+  variantId?: string
   image?: { url: string; alt: string }
 }

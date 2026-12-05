@@ -49,10 +49,14 @@ Deliberately minimal, in the spirit of feelreformed.com: white page, one navy, o
    Everything prefixed `VITE_` is shipped to visitors' browsers. Use only the public Storefront token. Never put an Admin API token here.
    The values are inlined at build time, so set them in your host's build environment and rebuild after changing them.
 
-2. In Shopify, get a Storefront access token (see Shopify's
-   [Storefront API getting started guide](https://shopify.dev/docs/storefronts/headless/building-with-the-storefront-api/getting-started))
-   and make sure the pre-owned collection is published to the sales channel that token belongs to.
-   A missing collection, or one that isn't published to that channel, shows the site's error state.
+2. In Shopify, add the **Headless** sales channel, create a storefront and copy its **public** access token (see Shopify's
+   [Storefront API getting started guide](https://shopify.dev/docs/storefronts/headless/building-with-the-storefront-api/getting-started)).
+   Then, for the collection and for every pen in it, make sure **Headless** is ticked under *Sales channels and apps* (publishing to Online Store alone is not enough).
+   A missing collection, or one that isn't published to Headless, shows the site's error state ("…not published to the Headless channel").
+   The token needs these Storefront API access scopes: `unauthenticated_read_product_listings` (collection and products),
+   `unauthenticated_read_product_tags` (the `condition:`, `nib:` … tags; without it the Storefront API refuses the query with `ACCESS_DENIED`)
+   and `unauthenticated_write_checkouts` (the cart a headless-only store buys through, see below). The Headless channel's default token normally has all three;
+   if the page shows Shopify's `ACCESS_DENIED` message, a scope is missing.
 
 3. Enter pen details on each Shopify product using this convention:
 
@@ -67,7 +71,18 @@ Deliberately minimal, in the spirit of feelreformed.com: white page, one navy, o
    | Featured image | Card photo (a drawn pen is shown if there is none, or it fails to load) |
 
    Pens that are no longer available for sale stay visible, show **Sold** instead of a price, and are listed last.
-   Selecting a pen opens it on The Pen Lounge, which is where it is bought.
+   The collection is read in pages of 250 by following Shopify's cursor (`pageInfo.endCursor`), up to 8 pages, so it is not capped at the first page.
+
+   **How a pen is bought** depends on the store, and the site works out which on its own:
+
+   | The product has… | Selecting the pen… |
+   | --- | --- |
+   | an `onlineStoreUrl` (it is published to the Online Store channel) | opens its page on the store in a new tab |
+   | no `onlineStoreUrl` (a headless-only store) | creates a one-pen cart with `cartCreate`, then sends the buyer to Shopify's `checkoutUrl`. The pen's first available variant is used, so keep each pre-owned pen a single-variant product with stock 1 |
+   | no page and sold | nothing (the card is only shown) |
+
+   The site never builds a `/products/<handle>` address itself: on a store without the Online Store channel that address is a 404.
+   If the cart can't be made, the card says so and the buyer can tap it again.
 
 4. The site links to standard Shopify paths on `VITE_SHOP_URL`: `/collections/<handle>`, `/pages/contact`, `/pages/sell-my-pen`,
    `/policies/privacy-policy`, `/policies/terms-of-service` and `/sitemap.xml`. Create the `contact` and `sell-my-pen` pages in Shopify, or change the paths
@@ -75,7 +90,7 @@ Deliberately minimal, in the spirit of feelreformed.com: white page, one navy, o
 
 ## Code map
 
-- `src/lib/shopify.ts`: Storefront API client, the fountain-pen filter and the product-to-`Pen` mapping (query validated against API 2026-07)
+- `src/lib/shopify.ts`: Storefront API client (paged collection query, `cartCreate` checkout hand-off, error messages for a bad token or missing scope), the fountain-pen filter and the product-to-`Pen` mapping. Both GraphQL documents are validated against API 2026-07
 - `src/lib/usePens.ts`: loading, error and retry state; falls back to sample data when no store is configured
 - `src/lib/config.ts`: env settings and store links
 - `src/lib/submitPen.ts`: posts a seller submission to `VITE_SELLER_SUBMIT_URL`
@@ -87,6 +102,7 @@ Deliberately minimal, in the spirit of feelreformed.com: white page, one navy, o
 
 ## Still a prototype
 
+- **Headless checks still to do against a real store.** The queries are validated against the 2026-07 schema and the client is tested against stubbed responses, but no TPL Shopify store exists yet, so nothing has run against real Shopify. When one does: confirm the token's scopes, that a pen opens checkout with the right price, and that a sold pen stops showing as available. Prices come back in the store's default market currency (no `@inContext` country is sent), which is fine for an India-only store.
 - **Seller endpoint** does not exist yet. The form validates and, once `VITE_SELLER_SUBMIT_URL` points at something, POSTs the answers and photos there. That endpoint needs to store the submission and photos and, if wanted, create a draft product through the Admin API. That needs a server-side Admin token, so it can't live in this front end.
 - **Grade descriptions** in `src/data/grades.ts` are provisional. The seller terms list the five grades but do not define them, so those one-line descriptions are generic. Replace them with The Pen Lounge's own grading standard. The buyer note under the grid should also be checked against the promise The Pen Lounge wants to make to buyers.
 - **Seller terms** in the panel are a copy (taken 2026-12-04), so they can go stale. If The Pen Lounge edits its terms, update `src/data/sellerTerms.ts` to match. The four-point summary above the panel (including the 7% commission) is a short paraphrase of them. The source has a few leftovers that are reproduced as published: the bracketed `[www.thepenlounge.com]` and `[Razor Pay, Stripe, PayPal etc` placeholders, an unbalanced quote in the opening definition, and clause 3.3's missing full stop. Worth fixing at the source.

@@ -5,7 +5,7 @@ import type { ProductNode } from '../lib/shopify'
 // Grades follow The Pen Lounge's seller terms: New Old Stock, Excellent, Very Good, Fair / User, For Parts Only.
 const inr = (amount: string) => ({ minVariantPrice: { amount, currencyCode: 'INR' } })
 
-const base = { onlineStoreUrl: null, featuredImage: null, availableForSale: true, productType: 'Fountain pen' } as const
+const base = { onlineStoreUrl: null, selectedOrFirstAvailableVariant: null, featuredImage: null, availableForSale: true, productType: 'Fountain pen' } as const
 
 export const sampleNodes: ProductNode[] = [
   { ...base, id: 'sample-1', handle: 'pilot-custom-823', title: 'Pilot Custom 823', vendor: 'Pilot', tags: ['condition:Very Good', 'year:2021', 'material:Amber', 'nib:Fine 14k gold', 'filling:Vacuum'], priceRange: inr('21500.0') },

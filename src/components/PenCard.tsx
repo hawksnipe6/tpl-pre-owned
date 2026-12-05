@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { checkoutUrlFor } from '../lib/shopify'
 import type { Pen } from '../lib/types'
 
 /** Drawn stand-in for listings with no photo (or a photo that failed to load). */
@@ -24,10 +25,16 @@ function PenImage({ pen }: { pen: Pen }) {
   return pen.image && !broken ? <img src={pen.image.url} alt="" loading="lazy" onError={() => setBroken(true)} /> : <PenGlyph />
 }
 
-/** One pen. The whole card opens it on The Pen Lounge, where it can be bought. */
+/**
+ * One pen. If the store has a page for it, the whole card opens that page, where it can be bought. A headless-only
+ * store has no such page, so the card becomes a button that puts the pen in a Shopify cart and goes to checkout.
+ * A sold pen with no page just sits there.
+ */
 export function PenCard({ pen }: { pen: Pen }) {
-  return (
-    <a className={`product${pen.available ? '' : ' sold'}`} href={pen.url} target="_blank" rel="noreferrer">
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
+  const cls = `product${pen.available ? '' : ' sold'}`
+  const body = (
+    <>
       <div className="product-image"><PenImage pen={pen} /></div>
       <div className="product-meta">
         <span className="product-brand">{pen.brand}</span>
@@ -38,6 +45,30 @@ export function PenCard({ pen }: { pen: Pen }) {
           {pen.condition && <span className="grade">{pen.condition}</span>}
         </div>
       </div>
-    </a>
+    </>
+  )
+
+  if (pen.url) return <a className={cls} href={pen.url} target="_blank" rel="noreferrer">{body}</a>
+  if (!pen.available || !pen.variantId) return <div className={cls}>{body}</div>
+
+  const buy = async () => {
+    if (state === 'busy' || !pen.variantId) return
+    setState('busy')
+    try {
+      window.location.assign(await checkoutUrlFor(pen.variantId))
+    } catch (err) {
+      console.error(err)
+      setState('failed')
+    }
+  }
+  // The button is laid over the whole card, so the pen's heading and text stay ordinary page content.
+  return (
+    <div className={`${cls} buyable`}>
+      {body}
+      <button type="button" className="product-buy" onClick={buy} aria-busy={state === 'busy'} aria-label={`Buy ${pen.brand} ${pen.model}, ${pen.price}`} />
+      <span className="product-note" role="status">
+        {state === 'busy' ? 'Opening checkout…' : state === 'failed' ? 'Checkout is not available right now. Tap to try again.' : ''}
+      </span>
+    </div>
   )
 }

@@ -1,11 +1,16 @@
 import { config } from './config'
 import type { Pen } from './types'
 
-// Validated against Storefront API 2026-07. Keep the field list minimal: this runs in the visitor's browser.
+// Both operations are validated against Storefront API 2026-07. Keep the field list minimal: this runs in the
+// visitor's browser, with the store's PUBLIC Storefront token only (never a private token).
 const COLLECTION_PENS = /* GraphQL */ `
-  query CollectionPens($handle: String!, $first: Int!) {
+  query CollectionPens($handle: String!, $first: Int!, $after: String) {
     collection(handle: $handle) {
-      products(first: $first, sortKey: COLLECTION_DEFAULT) {
+      products(first: $first, after: $after, sortKey: COLLECTION_DEFAULT) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
         nodes {
           id
           handle
@@ -25,11 +30,32 @@ const COLLECTION_PENS = /* GraphQL */ `
               currencyCode
             }
           }
+          selectedOrFirstAvailableVariant {
+            id
+          }
         }
       }
     }
   }
 `
+
+// Buying without an Online Store channel: put one pen in a cart, then send the buyer to Shopify's checkout.
+const CART_CREATE = /* GraphQL */ `
+  mutation CartCreate($lines: [CartLineInput!]!) {
+    cartCreate(input: { lines: $lines }) {
+      cart {
+        checkoutUrl
+      }
+      userErrors {
+        message
+      }
+    }
+  }
+`
+
+/** Storefront API maximum page size, and a ceiling on pages so a bad cursor can never loop forever. */
+const PAGE_SIZE = 250
+const MAX_PAGES = 8
 
 /** The product shape returned by COLLECTION_PENS. */
 export type ProductNode = {
@@ -40,30 +66,66 @@ export type ProductNode = {
   productType: string
   tags: string[]
   availableForSale: boolean
+  /** Null when the product is not published to the Online Store channel, as on a headless-only store. */
   onlineStoreUrl: string | null
   featuredImage: { url: string; altText: string | null } | null
   priceRange: { minVariantPrice: { amount: string; currencyCode: string } }
+  selectedOrFirstAvailableVariant: { id: string } | null
 }
 
-type CollectionResponse = {
-  data?: { collection: { products: { nodes: ProductNode[] } } | null }
-  errors?: { message: string }[]
+type GraphQLResponse<T> = { data?: T | null; errors?: { message: string }[] }
+
+type CollectionData = {
+  collection: { products: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: ProductNode[] } } | null
 }
 
-export async function fetchPens(signal?: AbortSignal): Promise<Pen[]> {
-  const { domain, token, apiVersion, collection } = config.shopify
+/** One Storefront API call. Shopify answers GraphQL errors with HTTP 200, so both the status and `errors` are checked. */
+async function storefront<T>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
+  const { domain, token, apiVersion } = config.shopify
   const res = await fetch(`https://${domain}/api/${apiVersion}/graphql.json`, {
     method: 'POST',
     signal,
     headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': token },
-    body: JSON.stringify({ query: COLLECTION_PENS, variables: { handle: collection, first: 100 } }),
+    body: JSON.stringify({ query, variables }),
   })
+  if (res.status === 401 || res.status === 403) {
+    throw new Error('Shopify refused the Storefront token. Check VITE_SHOPIFY_STOREFRONT_TOKEN and the store domain.')
+  }
+  if (res.status === 429) throw new Error('Shopify is busy right now. Try again in a moment.')
   if (!res.ok) throw new Error(`Shopify responded with ${res.status}`)
-  const json = (await res.json()) as CollectionResponse
+  const json = (await res.json()) as GraphQLResponse<T>
   if (json.errors?.length) throw new Error(json.errors[0].message)
-  const found = json.data?.collection
-  if (!found) throw new Error(`Collection "${collection}" was not found, or is not published to the Headless channel`)
-  return toPens(found.products.nodes)
+  if (!json.data) throw new Error('Shopify returned no data')
+  return json.data
+}
+
+/** Every product in the collection, following the cursor past the first page. */
+export async function fetchPens(signal?: AbortSignal): Promise<Pen[]> {
+  const { collection } = config.shopify
+  const nodes: ProductNode[] = []
+  let after: string | null = null
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const data: CollectionData = await storefront<CollectionData>(COLLECTION_PENS, { handle: collection, first: PAGE_SIZE, after }, signal)
+    const found = data.collection
+    if (!found) throw new Error(`Collection "${collection}" was not found, or is not published to the Headless channel`)
+    nodes.push(...found.products.nodes)
+    if (!found.products.pageInfo.hasNextPage || !found.products.pageInfo.endCursor) break
+    after = found.products.pageInfo.endCursor
+  }
+  return toPens(nodes)
+}
+
+/** A one-pen cart, and the Shopify checkout address to send the buyer to. */
+export async function checkoutUrlFor(variantId: string, signal?: AbortSignal): Promise<string> {
+  const data = await storefront<{ cartCreate: { cart: { checkoutUrl: string } | null; userErrors: { message: string }[] } | null }>(
+    CART_CREATE,
+    { lines: [{ merchandiseId: variantId, quantity: 1 }] },
+    signal,
+  )
+  const created = data.cartCreate
+  if (created?.userErrors.length) throw new Error(created.userErrors[0].message)
+  if (!created?.cart?.checkoutUrl) throw new Error('Shopify did not return a checkout link')
+  return created.cart.checkoutUrl
 }
 
 /**
@@ -95,7 +157,8 @@ function toPen(n: ProductNode): Pen {
     amount: Number(amount),
     currency: currencyCode,
     available: n.availableForSale,
-    url: n.onlineStoreUrl ?? `${config.shopUrl}/products/${n.handle}`,
+    url: n.onlineStoreUrl ?? undefined,
+    variantId: n.selectedOrFirstAvailableVariant?.id,
     image: n.featuredImage
       ? { url: sized(n.featuredImage.url, 900), alt: n.featuredImage.altText || `${n.vendor} ${n.title}` }
       : undefined,
