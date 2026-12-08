@@ -8,7 +8,6 @@ import type { Pen } from '../lib/types'
  */
 export function Brands({ pens, onPick }: { pens: Pen[]; onPick: (brand: string) => void }) {
   const onShelf = useMemo(() => new Map(pens.map(p => [p.brand.toLowerCase(), p.brand])), [pens])
-  const anyOpens = brandLogos.some(b => onShelf.has(b.name.toLowerCase()))
 
   // The strip is three copies of the same row so it can loop without a gap. Only the first copy is read out or tabbable.
   const row = (copy: number) => (
@@ -32,7 +31,6 @@ export function Brands({ pens, onPick }: { pens: Pen[]; onPick: (brand: string) 
       <div className="wrap">
         <div className="section-head">
           <h2 className="h2">Brands</h2>
-          {anyOpens && <p className="section-note">Select a maker to see its pens.</p>}
         </div>
 
         <div className="ticker">

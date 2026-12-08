@@ -1,14 +1,22 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { config } from '../lib/config'
 import { Icon } from './Icon'
 
 export function Header({ onSell }: { onSell: () => void }) {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  // The logo and name go home. Already on the home page, they scroll back up without a reload (filters stay as they are).
+  const goHome = (e: MouseEvent) => {
+    close()
+    if (e.metaKey || e.ctrlKey || e.shiftKey || window.location.pathname !== '/') return // new tab, or another page: a normal link
+    e.preventDefault()
+    window.history.replaceState(null, '', '/' + window.location.search)
+    window.scrollTo({ top: 0 }) // smooth or instant follows the page's scroll-behavior, so reduced motion is respected
+  }
   return (
     <header className="site-header">
       <div className="wrap">
-        <a className="brand" href="#top" onClick={close}>
+        <a className="brand" href="/" onClick={goHome}>
           <img src="/brand/logo.webp" width={44} height={44} alt="" />
           <span className="brand-name">The Pen Lounge</span>
         </a>

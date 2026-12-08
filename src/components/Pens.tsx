@@ -49,7 +49,6 @@ export function Pens({ catalog, retry, filters, setFilters }: Props) {
       <div className="wrap">
         <div className="section-head">
           <h2 className="h2">Fountain pens</h2>
-          <p className="section-note">Select a pen to buy it at The Pen Lounge.</p>
         </div>
 
         {catalog.status === 'ready' && catalog.sample && (
@@ -110,7 +109,7 @@ export function Pens({ catalog, retry, filters, setFilters }: Props) {
         )}
 
         {catalog.status === 'ready' && (
-          <div className="product-grid">
+          <div className="product-grid" key={`${filters.brand}|${filters.price}|${filters.sort}`}>
             {shown.map(p => <PenCard key={p.id} pen={p} />)}
           </div>
         )}

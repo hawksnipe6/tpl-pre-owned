@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon } from './Icon'
 import { checkoutUrlFor } from '../lib/shopify'
 import type { Pen } from '../lib/types'
 
@@ -35,7 +36,10 @@ export function PenCard({ pen }: { pen: Pen }) {
   const cls = `product${pen.available ? '' : ' sold'}`
   const body = (
     <>
-      <div className="product-image"><PenImage pen={pen} /></div>
+      <div className="product-image">
+        <PenImage pen={pen} />
+        {pen.available && (pen.url || pen.variantId) && <span className="product-go" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>}
+      </div>
       <div className="product-meta">
         <span className="product-brand">{pen.brand}</span>
         <h3>{pen.model}</h3>

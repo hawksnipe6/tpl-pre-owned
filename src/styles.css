@@ -62,19 +62,19 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--f-head); line-height: 1.15; color
 .header-sell { display: none; }
 
 /* Hero */
-.hero { display: flex; align-items: center; min-height: 420px; background: var(--navy); color: #fff; }
+.hero { display: flex; align-items: center; min-height: 420px; background: #f7f1ed; color: var(--navy); }
 .hero .wrap { padding: 80px 0; }
-.hero h1 { color: #fff; font-size: clamp(34px, 5.2vw, 64px); font-weight: 700; letter-spacing: -0.01em; }
+.hero h1 { color: var(--navy); font-size: clamp(34px, 5.2vw, 64px); font-weight: 700; letter-spacing: -0.01em; }
 .hero h1 span { display: block; }
-.hero p { max-width: 42ch; margin: 18px 0 30px; font-size: 18px; color: rgba(255, 255, 255, 0.9); }
+.hero p { max-width: 42ch; margin: 18px 0 30px; font-size: 18px; color: var(--navy); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero .btn { padding: 17px 28px; font-size: 14px; }
+.hero .btn-outline:hover { background: rgba(38, 50, 68, 0.08); }
 
 /* Sections */
 .section { padding: 72px 0; }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 28px; }
 .h2 { font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.section-note { margin: 0; font-size: 15px; color: var(--muted); }
 
 /* Pens */
 .grade-key { margin: -8px 0 24px; font-size: 14px; }
@@ -103,7 +103,9 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--f-head); line-height: 1.15; color
 .product-buy { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .product-note { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .product-note:empty { display: none; }
-.product-image { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; background: var(--plate); }
+.product-go { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 34px; height: 34px; background: #fff; color: var(--navy); opacity: 0; }
+.product:hover .product-go, .product:focus-visible .product-go, .product:focus-within .product-go { opacity: 1; }
+.product-image { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; background: var(--plate); }
 .product-image img { width: 100%; height: 100%; object-fit: cover; }
 .pen-glyph { width: 44%; color: #b9b2a2; }
 .product-meta { padding-top: 14px; }
@@ -143,12 +145,26 @@ a.product:hover h3, .product.buyable:hover h3 { text-decoration: underline; text
 }
 
 /* Sell: the loudest block on the page, straight after the pens */
-.sell { padding: 80px 0; background: var(--gold); color: var(--navy); }
-.sell .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 48px; }
-.sell h2 { font-size: clamp(28px, 3.4vw, 40px); }
-.sell p { max-width: 44ch; margin: 12px 0 0; font-size: 17px; color: var(--navy); }
-.sell .btn { padding: 19px 36px; font-size: 14px; }
-.sell .btn-navy:hover { background: #fff; color: var(--navy); }
+.sell { padding: 64px 0; border-top: 1px solid var(--line); }
+.sell-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px 32px; }
+.sell-dots { display: flex; gap: 20px; }
+.sell-dots button { padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; font: 600 13px/1 var(--f-body); letter-spacing: 0.08em; color: var(--muted); }
+.sell-dots button:hover { color: var(--navy); }
+.sell-dots button[aria-current] { border-bottom-color: var(--gold); color: var(--navy); }
+.sell-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; width: min(var(--wrap), 100% - 48px); margin: 28px auto 0; padding: 0; list-style: none; }
+.sell-card { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; background: var(--plate); }
+.sell-number { margin-bottom: auto; padding-bottom: 40px; font: 600 32px/1 var(--f-head); color: var(--gold-ink); }
+.sell-card h3 { font-size: 18px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.sell-card p { max-width: 36ch; margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+.sell-last { justify-content: flex-end; }
+.sell .btn { margin-top: 20px; }
+@media (min-width: 761px) and (max-width: 1100px) { .sell-track { grid-template-columns: repeat(2, 1fr); } }
+/* Pinned: the section holds still under the header while the page scroll slides the cards sideways (see Sell.tsx). */
+.sell.pinned { padding: 0; }
+.sell.pinned .sell-pin { position: sticky; top: 73px; display: flex; flex-direction: column; justify-content: center; height: calc(100svh - 73px); overflow: clip; }
+.sell.pinned .sell-track { display: flex; width: max-content; padding-left: max(24px, (100% - var(--wrap)) / 2); will-change: transform; }
+.sell.pinned .sell-card { flex: none; width: min(440px, 72vw); height: 320px; opacity: 0.55; transition: opacity 0.3s; }
+.sell.pinned .sell-card.on { opacity: 1; }
 
 /* Footer: same shape as The Pen Lounge's, kept plain */
 .site-footer { padding-top: 56px; background: var(--navy); font-size: 15px; color: rgba(255, 255, 255, 0.82); }
@@ -269,10 +285,13 @@ a.product:hover h3, .product.buyable:hover h3 { text-decoration: underline; text
   .bar { grid-auto-flow: row; grid-template-columns: 1fr 1fr; width: 100%; }
   .bar .select:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .select select { width: 100%; min-width: 0; }
+  .sell { padding: 48px 0; }
+  .sell-track { grid-template-columns: 1fr; gap: 14px; width: calc(100% - 32px); }
+  .sell-card { padding: 24px; }
+  .sell-number { padding-bottom: 24px; }
   .toolbar .text-link { justify-self: start; }
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 28px 14px; }
   .product h3 { font-size: 14px; }
-    .sell .wrap { flex-direction: column; align-items: flex-start; }
   .footer-grid { grid-template-columns: 1fr; gap: 28px; }
   .footer-sub { margin-top: 36px; padding-top: 32px; }
   .ticker-set img { height: 64px; }
@@ -291,6 +310,7 @@ a.product:hover h3, .product.buyable:hover h3 { text-decoration: underline; text
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pulse { 50% { opacity: 0.45; } }
+@keyframes nudge { 50% { transform: translateX(5px); } }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
 @keyframes header-shadow { from { box-shadow: 0 0 0 rgba(29, 36, 48, 0); } to { box-shadow: 0 8px 24px -14px rgba(29, 36, 48, 0.4); } }
 
@@ -319,8 +339,36 @@ a.product:hover h3, .product.buyable:hover h3 { text-decoration: underline; text
   .brand:hover img { transform: rotate(-14deg); }
 
   /* Pens: the photo eases in on hover (sold pens stay still) */
-  .product-image > * { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s; }
-  .product:not(.sold):hover .product-image > * { transform: scale(1.04); }
+  .product-image > :not(.product-go) { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s; }
+  .product:not(.sold):hover .product-image > :not(.product-go) { transform: scale(1.04); }
+  .product-go { transform: translate(-6px, 6px); transition: opacity 0.2s, transform 0.25s ease-out; }
+  .product:hover .product-go, .product:focus-visible .product-go, .product:focus-within .product-go { transform: none; }
+
+  /* Filtering: the pens ease back in, "Clear" fades up, the chevrons dip, and the grade key unfolds */
+  .product-grid:not([aria-busy]) { animation: rise 0.35s ease-out; }
+  .toolbar .text-link { animation: fade 0.25s ease-out; }
+  .select svg { transition: transform 0.2s ease-out; }
+  .select:hover svg { transform: translateY(2px); }
+  .grade-key[open] dl { animation: rise 0.3s ease-out; }
+
+  /* Selling steps: the current card draws a gold rule and its lines arrive one after another */
+  .sell.pinned .sell-card { position: relative; }
+  .sell.pinned .sell-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.5s ease-out; }
+  .sell.pinned .sell-card.on::before { transform: scaleX(1); }
+  .sell.pinned .sell-card.on > * { animation: rise 0.45s ease-out both; }
+  .sell.pinned .sell-card.on > :nth-child(2) { animation-delay: 0.07s; }
+  .sell.pinned .sell-card.on > :nth-child(3) { animation-delay: 0.14s; }
+  .sell-dots button { position: relative; }
+  .sell-dots button[aria-current] { border-bottom-color: transparent; }
+  .sell-dots button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease-out; }
+  .sell-dots button[aria-current]::after { transform: scaleX(1); }
+
+  /* The main button's arrow points the way twice, just after the page loads */
+  .hero-cta .btn-navy svg { animation: nudge 0.7s ease-in-out 1.2s 2; }
+
+  /* Footer links step forward */
+  .footer-links a, .footer-links button { transition: color 0.15s, transform 0.2s ease-out; }
+  .footer-links a:hover, .footer-links button:hover { transform: translateX(3px); }
 
   /* Logos and social icons */
   .ticker-set img { transition: filter 0.2s, opacity 0.2s, transform 0.3s ease-out; }
@@ -347,7 +395,7 @@ a.product:hover h3, .product.buyable:hover h3 { text-decoration: underline; text
 
   /* Scroll-linked, where the browser can: sections and pens rise as they arrive, the header gains a shadow once you scroll */
   @supports (animation-timeline: view()) {
-    .product-grid > .product:not(.skeleton), .collection-foot, .sell .wrap, .brands .section-head, .ticker {
+    .product-grid > .product:not(.skeleton), .collection-foot, .brands .section-head, .ticker, .sell:not(.pinned) .sell-card {
       animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%;
     }
     .site-header { animation: header-shadow linear both; animation-timeline: scroll(root); animation-range: 0 64px; }
